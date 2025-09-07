@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  # Auth Service Database
+  auth-db:
+    image: mysql:8.0
+    container_name: auth-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: authdb
+      MYSQL_USER: authuser
+      MYSQL_PASSWORD: authpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - auth-db-data:/var/lib/mysql
+
+  # Company Service Database
+  company-db:
+    image: mysql:8.0
+    container_name: company-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: companydb
+      MYSQL_USER: companyuser
+      MYSQL_PASSWORD: companypass
+    ports:
+      - "3308:3306"
+    volumes:
+      - company-db-data:/var/lib/mysql
+
+  # phpMyAdmin for both DBs
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+    restart: always
+    environment:
+      PMA_HOSTS: auth-db,company-db
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "8088:80"
+    depends_on:
+      - auth-db
+      - company-db
+
+volumes:
+  auth-db-data:
+  company-db-data:
+
